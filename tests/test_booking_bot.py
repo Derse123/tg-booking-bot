@@ -249,8 +249,9 @@ class TestBookingBot(unittest.TestCase):
             ".gitignore",
             ".env.example",
             ".github/workflows/ci.yml",
-            "GITHUB_PROFILE_README.md",
-            "AVITO_DRAFT.md",
+            "run_bot.py",
+            "business_config.json",
+            "docs/index.html",
         ):
             self.assertTrue((REPO_ROOT / rel).exists(), f"Missing {rel}")
 
