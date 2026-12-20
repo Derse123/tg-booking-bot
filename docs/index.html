@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram Booking Bot — Интерактивное демо | Derse123</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --card: #1b2742;
+      --border: #2c3e66;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --tg-bg: #0e1621;
+      --tg-msg: #182533;
+      --tg-user: #2b5278;
+      --tg-btn: #24354a;
+      --tg-btn-hover: #2f4663;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 60px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; margin-bottom: 28px;
+    }
+    .brand { font-size: 20px; font-weight: 700; color: #fff; text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+      color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #263659; border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #08101f; border-color: var(--accent); }
+    .btn-primary:hover { background: #7dd3fc; }
+    .hero { margin-bottom: 26px; }
+    .hero h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.2; color: #fff; margin-bottom: 10px; }
+    .hero p { color: var(--muted); max-width: 720px; font-size: 16px; }
+    .preset-bar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px; align-items: center;
+    }
+    .preset-bar span { color: var(--muted); font-size: 14px; margin-right: 4px; }
+    .preset-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 14px; cursor: pointer;
+      font-weight: 600; transition: all 0.15s;
+    }
+    .preset-btn.active { background: var(--accent); color: #08101f; border-color: var(--accent); }
+    .demo-grid {
+      display: grid; grid-template-columns: minmax(310px, 420px) 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 860px) { .demo-grid { grid-template-columns: 1fr; } }
+    .phone {
+      background: var(--tg-bg); border: 2px solid #263448; border-radius: 22px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .tg-header {
+      background: #17212b; padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; border-bottom: 1px solid #0b1118;
+    }
+    .tg-title { font-weight: 700; font-size: 15px; color: #fff; }
+    .tg-sub { font-size: 12px; color: #6ab2f2; }
+    .tg-chat {
+      height: 450px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 92%; padding: 10px 13px; border-radius: 14px; font-size: 14px;
+      white-space: pre-line; word-break: break-word;
+    }
+    .msg.bot { background: var(--tg-msg); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg.user { background: var(--tg-user); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .kb { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .kb-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 6px; }
+    .kb-btn {
+      background: var(--tg-btn); color: #e2e8f0; border: none; border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; cursor: pointer; text-align: center; font-weight: 500;
+    }
+    .kb-btn:hover { background: var(--tg-btn-hover); }
+    .tg-input-row {
+      display: flex; gap: 8px; padding: 10px 12px; background: #17212b; border-top: 1px solid #0b1118;
+    }
+    .tg-input-row input {
+      flex: 1; background: #0e1621; border: 1px solid #24354a; border-radius: 10px;
+      padding: 9px 12px; color: #fff; font-size: 14px; outline: none;
+    }
+    .tg-input-row input:focus { border-color: var(--accent); }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+    }
+    .panel h2 { font-size: 18px; color: #fff; margin-bottom: 12px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 20px; font-weight: 700; color: #fff; margin-top: 2px; }
+    .bookings-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 260px; overflow-y: auto; }
+    .booking-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 13px;
+    }
+    .booking-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .cancel-mini {
+      background: #3f1d24; color: #fca5a5; border: 1px solid #7f1d1d; border-radius: 8px;
+      padding: 5px 9px; font-size: 12px; cursor: pointer;
+    }
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-top: 28px;
+    }
+    .feat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+    }
+    .feat h3 { font-size: 15px; color: #fff; margin-bottom: 6px; }
+    .feat p { font-size: 13px; color: var(--muted); }
+    footer { margin-top: 32px; color: var(--muted); font-size: 13px; text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://github.com/Derse123/tg-booking-bot">Derse<span>123</span> / tg-booking-bot</a>
+      <div class="nav-links">
+        <a class="btn" href="https://github.com/Derse123/tg-booking-bot" target="_blank" rel="noopener">Исходный код на GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/Derse123" target="_blank" rel="noopener">Профиль разработчика</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Telegram-бот онлайн-записи для малого бизнеса</h1>
+      <p>Попробуйте рабочий симулятор прямо здесь: запишитесь на услугу как клиент и посмотрите, как заявка мгновенно появляется в панели администратора с защитой от двойной записи и выгрузкой в Excel (CSV).</p>
+    </section>
+
+    <div class="preset-bar">
+      <span>Выберите нишу бизнеса:</span>
+      <button class="preset-btn active" onclick="switchPreset('barbershop', this)">Барбершоп</button>
+      <button class="preset-btn" onclick="switchPreset('beauty', this)">Студия маникюра</button>
+      <button class="preset-btn" onclick="switchPreset('auto', this)">Автосервис</button>
+    </div>
+
+    <div class="demo-grid">
+      <div class="phone">
+        <div class="tg-header">
+          <div>
+            <div class="tg-title" id="botTitle">Барбершоп «Север»</div>
+            <div class="tg-sub">бот онлайн-записи (демо)</div>
+          </div>
+          <button class="btn" style="padding:5px 10px;font-size:12px" onclick="resetChat()">/start</button>
+        </div>
+        <div class="tg-chat" id="chatBox"></div>
+        <form class="tg-input-row" onsubmit="sendUserText(event)">
+          <input id="chatInput" type="text" placeholder="Введите имя или телефон на шаге 5..." autocomplete="off" />
+          <button class="btn btn-primary" type="submit" style="padding:8px 14px">Отправить</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Панель владельца (как в /admin и SQLite)</h2>
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-label">Активных записей</div>
+            <div class="stat-val" id="stActive">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ожидаемая выручка</div>
+            <div class="stat-val" id="stRev">0 &#8381;</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Защита слотов</div>
+            <div class="stat-val" style="color:var(--green)">ON</div>
+          </div>
+        </div>
+        <div class="bookings-list" id="adminList"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="downloadCsv()">Скачать базу в CSV (Excel)</button>
+          <button class="btn" onclick="seedDemoBooking()">Добавить тестовую запись</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="features">
+      <div class="feat">
+        <h3>Без платных подписок</h3>
+        <p>Чистый Python 3 + SQLite без сторонних библиотек. Работает на любом ПК или дешёвом VPS без ежемесячной платы за CRM.</p>
+      </div>
+      <div class="feat">
+        <h3>Защита от двойной записи</h3>
+        <p>Уникальный индекс в базе SQLite гарантирует, что два клиента не запишутся к одному мастеру на одно время. Занятые слоты скрываются сразу.</p>
+      </div>
+      <div class="feat">
+        <h3>Настройка под бизнес за 2 минуты</h3>
+        <p>Услуги, цены, мастера, график и адрес хранятся в одном файле <code>business_config.json</code>. Можно быстро адаптировать под любую сферу услуг.</p>
+      </div>
+      <div class="feat">
+        <h3>Выгрузка в Excel и тесты CI</h3>
+        <p>Команда <code>/export</code> присылает CSV-файл в UTF-8-SIG, который открывается в русском Excel без сбитой кодировки. Код покрыт автотестами.</p>
+      </div>
+    </section>
+
+    <footer>
+      Разработано <a href="https://github.com/Derse123" target="_blank" rel="noopener">Derse123</a> • Лицензия MIT • Исходники: <a href="https://github.com/Derse123/tg-booking-bot" target="_blank" rel="noopener">tg-booking-bot</a>
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = {
+      barbershop: {
+        name: "Барбершоп «Север»",
+        tagline: "Мужские стрижки и уход за бородой без очередей",
+        address: "ул. Ленина, 42 (вход со двора)",
+        phone: "+7 (999) 123-45-67",
+        hours: "Ежедневно 10:00–21:00",
+        slots: ["10:00", "11:00", "12:00", "14:00", "16:00", "18:00", "19:00"],
+        services: [
+          { id: "haircut", name: "Мужская стрижка", price: 1200, dur: 45 },
+          { id: "beard", name: "Моделирование бороды", price: 800, dur: 30 },
+          { id: "combo", name: "Стрижка + борода", price: 1800, dur: 75 }
+        ],
+        masters: [
+          { id: "alex", name: "Алексей", role: "Топ-барбер" },
+          { id: "dmitry", name: "Дмитрий", role: "Барбер-стилист" }
+        ]
+      },
+      beauty: {
+        name: "Студия маникюра «Нежность»",
+        tagline: "Маникюр, педикюр и уход за бровями",
+        address: "пр. Мира, 18, офис 304",
+        phone: "+7 (999) 234-56-78",
+        hours: "Ежедневно 09:30–20:30",
+        slots: ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30"],
+        services: [
+          { id: "gel", name: "Маникюр + гель-лак", price: 1900, dur: 90 },
+          { id: "clean", name: "Комбинированный маникюр", price: 1100, dur: 45 },
+          { id: "brows", name: "Коррекция и окрашивание бровей", price: 1000, dur: 40 }
+        ],
+        masters: [
+          { id: "anna", name: "Анна", role: "Мастер маникюра" },
+          { id: "elena", name: "Елена", role: "Топ-мастер и бровист" }
+        ]
+      },
+      auto: {
+        name: "Автосервис «Гараж 24»",
+        tagline: "Шиномонтаж, диагностика и ТО по записи",
+        address: "ул. Промышленная, 7, бокс 2",
+        phone: "+7 (999) 345-67-89",
+        hours: "Пн–Вс 09:00–20:00",
+        slots: ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30"],
+        services: [
+          { id: "tires", name: "Сезонный шиномонтаж (R15–R17)", price: 2200, dur: 45 },
+          { id: "oil", name: "Замена масла и фильтров", price: 1500, dur: 40 },
+          { id: "diag", name: "Диагностика OBD-II", price: 1000, dur: 30 }
+        ],
+        masters: [
+          { id: "box1", name: "Бокс №1 (Иван)", role: "Шиномонтаж" },
+          { id: "box2", name: "Бокс №2 (Сергей)", role: "Диагностика и ТО" }
+        ]
+      }
+    };
+
+    let activePresetKey = "barbershop";
+    let bookings = [];
+    let nextId = 1;
+    let draft = null;
+
+    function getCfg() { return PRESETS[activePresetKey]; }
+
+    function nextDates(n) {
+      const days = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+      const res = [];
+      const base = new Date();
+      for (let i = 0; i < n; i++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        res.push({ iso, label: `${days[d.getDay()]} ${dd}.${mm}` });
+      }
+      return res;
+    }
+
+    function addBotMsg(text, buttonRows = []) {
+      const box = document.getElementById("chatBox");
+      const wrap = document.createElement("div");
+      wrap.className = "msg bot";
+      wrap.textContent = text;
+      if (buttonRows.length) {
+        const kb = document.createElement("div");
+        kb.className = "kb";
+        buttonRows.forEach(row => {
+          const r = document.createElement("div");
+          r.className = "kb-row";
+          row.forEach(btn => {
+            const b = document.createElement("button");
+            b.className = "kb-btn";
+            b.type = "button";
+            b.textContent = btn.label;
+            b.onclick = btn.onClick;
+            r.appendChild(b);
+          });
+          kb.appendChild(r);
+        });
+        wrap.appendChild(kb);
+      }
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function addUserMsg(text) {
+      const box = document.getElementById("chatBox");
+      const d = document.createElement("div");
+      d.className = "msg user";
+      d.textContent = text;
+      box.appendChild(d);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showHome() {
+      const cfg = getCfg();
+      draft = null;
+      addBotMsg(
+        `${cfg.name}\n${cfg.tagline}\n\nВыберите действие — запись занимает меньше минуты:`,
+        [
+          [{ label: "Записаться онлайн", onClick: startBooking }],
+          [{ label: "Услуги и цены", onClick: showPrices }, { label: "Контакты", onClick: showContacts }]
+        ]
+      );
+    }
+
+    function showPrices() {
+      const cfg = getCfg();
+      const lines = cfg.services.map(s => `• ${s.name} — ${s.price} руб. (${s.dur} мин)`);
+      addBotMsg(`Прайс — ${cfg.name}:\n\n${lines.join("\n")}`, [[{ label: "Записаться онлайн", onClick: startBooking }]]);
+    }
+
+    function showContacts() {
+      const cfg = getCfg();
+      addBotMsg(`${cfg.name}\nАдрес: ${cfg.address}\nГрафик: ${cfg.hours}\nТелефон: ${cfg.phone}`, [[{ label: "Записаться онлайн", onClick: startBooking }]]);
+    }
+
+    function startBooking() {
+      const cfg = getCfg();
+      draft = { step: "service" };
+      const rows = cfg.services.map(s => [{ label: `${s.name} — ${s.price} руб.`, onClick: () => pickService(s) }]);
+      addBotMsg("Шаг 1 из 5. Выберите услугу:", rows);
+    }
+
+    function pickService(svc) {
+      const cfg = getCfg();
+      addUserMsg(svc.name);
+      draft.service = svc;
+      draft.step = "master";
+      const rows = cfg.masters.map(m => [{ label: `${m.name} (${m.role})`, onClick: () => pickMaster(m) }]);
+      addBotMsg(`Услуга: ${svc.name} (${svc.price} руб.)\nШаг 2 из 5. Выберите мастера:`, rows);
+    }
+
+    function pickMaster(mst) {
+      addUserMsg(mst.name);
+      draft.master = mst;
+      draft.step = "date";
+      const dates = nextDates(6);
+      const rows = [];
+      for (let i = 0; i < dates.length; i += 2) {
+        rows.push(dates.slice(i, i + 2).map(d => ({ label: d.label, onClick: () => pickDate(d) })));
+      }
+      addBotMsg(`Мастер: ${mst.name}\nШаг 3 из 5. Выберите дату:`, rows);
+    }
+
+    function pickDate(dt) {
+      const cfg = getCfg();
+      addUserMsg(dt.label);
+      draft.date = dt.iso;
+      draft.step = "slot";
+      const taken = new Set(
+        bookings
+          .filter(b => b.preset === activePresetKey && b.masterId === draft.master.id && b.date === dt.iso && b.status === "confirmed")
+          .map(b => b.slot)
+      );
+      const free = cfg.slots.filter(s => !taken.has(s));
+      if (!free.length) {
+        addBotMsg("На эту дату все слоты уже заняты. Выберите другой день:", [[{ label: "Выбрать дату", onClick: () => pickMaster(draft.master) }]]);
+        return;
+      }
+      const rows = [];
+      for (let i = 0; i < free.length; i += 3) {
+        rows.push(free.slice(i, i + 3).map(s => ({ label: s, onClick: () => pickSlot(s) })));
+      }
+      addBotMsg(`Дата: ${dt.iso} (занятых слотов скрыто: ${taken.size})\nШаг 4 из 5. Выберите свободное время:`, rows);
+    }
+
+    function pickSlot(slot) {
+      addUserMsg(slot);
+      draft.slot = slot;
+      draft.step = "name";
+      addBotMsg(`Время ${draft.date} в ${slot} свободно.\nШаг 5 из 5. Введите ваше имя в поле снизу и нажмите «Отправить»:`);
+      document.getElementById("chatInput").focus();
+    }
+
+    function sendUserText(ev) {
+      ev.preventDefault();
+      const inp = document.getElementById("chatInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = "";
+      addUserMsg(val);
+
+      if (!draft || (draft.step !== "name" && draft.step !== "phone")) {
+        showHome();
+        return;
+      }
+      if (draft.step === "name") {
+        draft.clientName = val;
+        draft.step = "phone";
+        addBotMsg(`Отлично, ${val}! Теперь введите номер телефона (например, +7 999 111-22-33):`);
+        return;
+      }
+      if (draft.step === "phone") {
+        const dup = bookings.some(
+          b => b.preset === activePresetKey && b.masterId === draft.master.id && b.date === draft.date && b.slot === draft.slot && b.status === "confirmed"
+        );
+        if (dup) {
+          addBotMsg("Этот слот только что заняли. Выберите другое время:", [[{ label: "Записаться заново", onClick: startBooking }]]);
+          draft = null;
+          return;
+        }
+        const rec = {
+          id: nextId++,
+          preset: activePresetKey,
+          business: getCfg().name,
+          service: draft.service.name,
+          price: draft.service.price,
+          masterId: draft.master.id,
+          master: draft.master.name,
+          date: draft.date,
+          slot: draft.slot,
+          clientName: draft.clientName,
+          phone: val,
+          status: "confirmed"
+        };
+        bookings.unshift(rec);
+        draft = null;
+        renderAdmin();
+        addBotMsg(
+          `Запись #${rec.id} подтверждена!\n• ${rec.service} (${rec.price} руб.)\n• Мастер: ${rec.master}\n• ${rec.date} в ${rec.slot}\n\nЗаявка мгновенно появилась в панели владельца справа (а этот слот скрыт от повторной записи).`,
+          [[{ label: "Записаться ещё раз", onClick: startBooking }]]
+        );
+      }
+    }
+
+    function cancelBooking(id) {
+      const b = bookings.find(x => x.id === id);
+      if (b) {
+        b.status = "cancelled";
+        renderAdmin();
+      }
+    }
+
+    function renderAdmin() {
+      const active = bookings.filter(b => b.preset === activePresetKey && b.status === "confirmed");
+      const rev = active.reduce((acc, b) => acc + b.price, 0);
+      document.getElementById("stActive").textContent = String(active.length);
+      document.getElementById("stRev").innerHTML = `${rev.toLocaleString("ru-RU")} &#8381;`;
+
+      const list = document.getElementById("adminList");
+      list.innerHTML = "";
+      if (!active.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0">Пока нет активных записей. Пройдите запись в симуляторе слева или нажмите «Добавить тестовую запись».</div>';
+        return;
+      }
+      active.forEach(b => {
+        const el = document.createElement("div");
+        el.className = "booking-item";
+        el.innerHTML = `
+          <div>
+            <strong>#${b.id} • ${b.date} ${b.slot}</strong> — ${b.service} (${b.price} &#8381;)
+            <div class="booking-meta">Мастер: ${b.master} • Клиент: ${b.clientName} (${b.phone})</div>
+          </div>
+          <button class="cancel-mini" onclick="cancelBooking(${b.id})">Отменить</button>
+        `;
+        list.appendChild(el);
+      });
+    }
+
+    function seedDemoBooking() {
+      const cfg = getCfg();
+      const dt = nextDates(1)[0].iso;
+      const mst = cfg.masters[0];
+      const taken = new Set(bookings.filter(b => b.preset === activePresetKey && b.masterId === mst.id && b.date === dt && b.status === "confirmed").map(b => b.slot));
+      const slot = cfg.slots.find(s => !taken.has(s));
+      if (!slot) return;
+      const svc = cfg.services[0];
+      bookings.unshift({
+        id: nextId++,
+        preset: activePresetKey,
+        business: cfg.name,
+        service: svc.name,
+        price: svc.price,
+        masterId: mst.id,
+        master: mst.name,
+        date: dt,
+        slot: slot,
+        clientName: "Иван (демо)",
+        phone: "+7 999 000-11-22",
+        status: "confirmed"
+      });
+      renderAdmin();
+    }
+
+    function downloadCsv() {
+      const rows = [["ID", "Бизнес", "Дата", "Время", "Статус", "Услуга", "Цена (RUB)", "Мастер", "Клиент", "Телефон"]];
+      bookings.forEach(b => rows.push([b.id, b.business, b.date, b.slot, b.status, b.service, b.price, b.master, b.clientName, b.phone]));
+      const csv = "\uFEFF" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "bookings_demo.csv";
+      a.click();
+    }
+
+    function resetChat() {
+      document.getElementById("chatBox").innerHTML = "";
+      document.getElementById("botTitle").textContent = getCfg().name;
+      showHome();
+    }
+
+    function switchPreset(key, btn) {
+      activePresetKey = key;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      resetChat();
+      renderAdmin();
+    }
+
+    resetChat();
+    renderAdmin();
+  </script>
+</body>
+</html>
